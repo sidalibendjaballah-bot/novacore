@@ -10,12 +10,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: |
-          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.3.0/forge-1.20.1-47.3.0-mdk.zip
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
           unzip -q mdk.zip -d mdk
           rm -rf mdk/src
           unzip -q novacore_src.zip -d mdk
           sed -i 's/^mod_id=.*/mod_id=novacore/' mdk/gradle.properties
-          cd mdk && chmod +x gradlew && ./gradlew build --no-daemon
+          cd mdk && chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace || (sleep 60 && ./gradlew build --no-daemon --stacktrace --info --refresh-dependencies)
       - uses: actions/upload-artifact@v4
         with:
           name: novacore-jar
